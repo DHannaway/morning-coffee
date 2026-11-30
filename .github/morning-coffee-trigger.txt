@@ -1,3 +1,3 @@
-# Independent daily publication request
-last_requested_date: 2026-11-29
-last_requested_at: 2026-11-29T05:47:28Z
+# Independent daily publishing trigger
+last_requested_date: 2026-11-30
+last_requested_at: 2026-11-30T05:43:11.457Z
