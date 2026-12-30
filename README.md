@@ -35,6 +35,22 @@ The JSON metadata includes research coverage counts so failures or thin source
 coverage can be diagnosed. The article bodies are used at generation time;
 they are **not published** or copied into the player.
 
+## Weekly and annual editions
+
+The UK-local date automatically selects the news scope. Every Sunday is a
+review of the week's main events (Monday through Sunday morning). Every 31
+December is a year in review, taking precedence over the Sunday edition if
+both overlap. Other days retain the ordinary recent-news RSS path.
+
+Reviews use the existing research model with the Responses API web search
+tool to discover cited articles across the full period (one search batch for
+each quarter of the annual review; separate general and specialist batches
+for the weekly review). Only actual search URL citations are accepted as
+leads, and the usual full-article extraction and source checks still apply.
+The ten-minute format, Edinburgh forecast, topic priorities and sign-off
+remain unchanged. Review runs incur additional search/API usage. The JSON
+metadata records the edition type and coverage dates.
+
 ## Editorial and geographical boundaries
 
 - Edinburgh is the local reference point. Scottish and UK reporting should lead
