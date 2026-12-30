@@ -438,7 +438,9 @@ event occurred or materially developed inside the coverage window using the
 article bodies. State when events happened in natural spoken language, and
 distinguish original events from later reporting or follow-ups. Never imply
 an older event happened today. For a year review, draw from across the calendar
-year, not only the most recent quarter. For a week review, cover the week
+year, not only the most recent quarter. For a month review, cover the calendar
+month from the first day through the morning of the last day; draw from both
+halves of the month, not only the final week. For a week review, cover the week
 from Monday through Sunday morning. Preserve the existing UK/Scotland, world,
 AI/data-science, cyber, and science priorities where supported. Group related
 developments into one story and give a brief takeaway about what changed or
