@@ -59,6 +59,9 @@ def edition_context(now: datetime) -> dict:
     if (today.month, today.day) == (12, 31):
         return {"kind": "year_in_review", "start": date(today.year, 1, 1).isoformat(),
                 "end": today.isoformat(), "label": "year in review"}
+    if (today + timedelta(days=1)).month != today.month:
+        return {"kind": "month_in_review", "start": today.replace(day=1).isoformat(),
+                "end": today.isoformat(), "label": "month in review"}
     if today.weekday() == 6:
         return {"kind": "week_in_review", "start": (today - timedelta(days=6)).isoformat(),
                 "end": today.isoformat(), "label": "week in review"}
@@ -66,7 +69,7 @@ def edition_context(now: datetime) -> dict:
 
 
 def review_search_batches(edition: dict, settings: dict) -> list[tuple[str, str, str, str]]:
-    """Use a separate discovery search per quarter, or two weekly news angles."""
+    """Use separate discovery searches across months, quarters or weekly news angles."""
     if edition["kind"] == "daily":
         return []
     topics = settings["topics"]
@@ -82,6 +85,14 @@ def review_search_batches(edition: dict, settings: dict) -> list[tuple[str, str,
                 for label, focus in (("Week in review", general),
                                      ("Technology and science review", specialist))
                 if focus]
+    if edition["kind"] == "month_in_review":
+        first = date.fromisoformat(start)
+        middle = first.replace(day=15)
+        focus = ", ".join(general + specialist)
+        return [
+            ("First half of the month", start, middle.isoformat(), focus),
+            ("Second half of the month", (middle + timedelta(days=1)).isoformat(), end, focus),
+        ]
     year = date.fromisoformat(start).year
     quarters = [
         ("January–March", date(year, 1, 1), date(year, 3, 31)),
@@ -183,7 +194,7 @@ def shortlist_articles(client, headlines: list[dict], settings: dict,
     review_guidance = (
         " This is a RETROSPECTIVE, not a daily bulletin. Rank by significance across the "
         "entire requested interval; recent publication is not a priority. Retain a spread "
-        "of leads across the research batches (quarter labels for a year review) and "
+        "of leads across the research batches (half-month or quarter labels for monthly or annual reviews) and "
         "different topics. Do not include unrelated historical events; verify actual event "
         "dates from full article bodies in the next stage."
         if retrospective else ""
