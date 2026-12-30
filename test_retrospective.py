@@ -34,6 +34,33 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(edition_context(datetime(2027, 7, 3, 23, 30, tzinfo=timezone.utc))["kind"],
                          "week_in_review")
 
+    def test_month_end_dates_and_precedence(self):
+        # February in both common and leap years, 30- and 31-day months.
+        # 31 January 2027 is Sunday: month review takes precedence.
+        for year, month, last in ((2027, 1, 31), (2027, 2, 28), (2028, 2, 29),
+                                  (2027, 4, 30), (2027, 11, 30)):
+            now = datetime(year, month, last, 6, tzinfo=UK)
+            self.assertEqual(edition_context(now), {
+                "kind": "month_in_review", "start": f"{year}-{month:02d}-01",
+                "end": f"{year}-{month:02d}-{last:02d}", "label": "month in review",
+            })
+            self.assertNotEqual(edition_context(now.replace(day=last - 1))["kind"],
+                                "month_in_review")
+        self.assertEqual(edition_context(datetime(2027, 1, 30, 23, 30, tzinfo=timezone.utc))["kind"],
+                         "daily")
+        self.assertEqual(edition_context(datetime(2027, 7, 30, 23, 30, tzinfo=timezone.utc))["kind"],
+                         "month_in_review")
+        self.assertEqual(edition_context(datetime(2027, 12, 31, 6, tzinfo=UK))["kind"],
+                         "year_in_review")
+
+    def test_month_search_batches(self):
+        monthly = edition_context(datetime(2028, 2, 29, 6, tzinfo=UK))
+        batches = review_search_batches(monthly, self.settings)
+        self.assertEqual([(b[1], b[2]) for b in batches], [
+            ("2028-02-01", "2028-02-15"), ("2028-02-16", "2028-02-29"),
+        ])
+        self.assertTrue(all("uk news" in b[3] and "cybersecurity" in b[3] for b in batches))
+
     def test_batches(self):
         annual = edition_context(datetime(2026, 12, 31, 6, tzinfo=UK))
         batches = review_search_batches(annual, self.settings)
@@ -84,11 +111,13 @@ class ReviewTests(unittest.TestCase):
             "script": " ".join(["Verified fact."] * 400), "source_ids": [1, 2, 3],
         }))
         articles = [{"id": i, "article_text": "Example"} for i in range(1, 4)]
-        for day, expected in ((30, "daily"), (31, "year_in_review")):
-            build_script(client, datetime(2026, 12, day, 6, tzinfo=UK), None, articles, self.settings)
+        for month, day, expected in ((12, 30, "daily"), (12, 31, "year_in_review"),
+                                     (1, 31, "month_in_review"), (1, 3, "week_in_review")):
+            year = 2026 if month == 12 else 2027
+            build_script(client, datetime(year, month, day, 6, tzinfo=UK), None, articles, self.settings)
             kwargs = client.responses.create.call_args.kwargs
             self.assertEqual(json.loads(kwargs["input"])["edition"]["kind"], expected)
-            self.assertEqual("SPECIAL EDITION" in kwargs["instructions"], day == 31)
+            self.assertEqual("SPECIAL EDITION" in kwargs["instructions"], expected != "daily")
 
 
 if __name__ == "__main__":
